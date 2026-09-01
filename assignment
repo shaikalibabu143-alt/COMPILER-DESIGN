@@ -1,0 +1,155 @@
+import re
+
+# -----------------------------------
+# Lexical Analysis
+# -----------------------------------
+def lexical_analysis(source):
+    pattern = r'\b(?:int|float|char|if|else|while|return)\b|[A-Za-z_][A-Za-z0-9_]*|\d+|[+\-*/=();{}<>]'
+    return re.findall(pattern, source)
+
+
+# -----------------------------------
+# Code Optimization
+# -----------------------------------
+def optimize_code(source):
+    def calculate(match):
+        a = int(match.group(1))
+        op = match.group(2)
+        b = int(match.group(3))
+
+        if op == '+':
+            return str(a + b)
+        elif op == '-':
+            return str(a - b)
+        elif op == '*':
+            return str(a * b)
+        elif op == '/':
+            return str(a // b)
+
+    optimized = re.sub(
+        r'(\d+)\s*([+\-*/])\s*(\d+)',
+        calculate,
+        source
+    )
+
+    return optimized
+
+
+# -----------------------------------
+# Intermediate Code Generation
+# -----------------------------------
+def generate_intermediate_code(source):
+    intermediate = []
+
+    for line in source.splitlines():
+
+        line = line.strip().rstrip(';')
+
+        # Match: int a = 10
+        match = re.match(
+            r'(int|float|char)\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)',
+            line
+        )
+
+        if match:
+            data_type = match.group(1)
+            variable = match.group(2)
+            value = match.group(3)
+
+            intermediate.append("LOAD " + value)
+            intermediate.append("STORE " + variable)
+
+    return intermediate
+
+
+# -----------------------------------
+# Target Code Generation
+# -----------------------------------
+def generate_target_code(intermediate):
+    target = []
+
+    for instruction in intermediate:
+
+        if instruction.startswith("LOAD"):
+            value = instruction[5:]
+            target.append("MOV R0, " + value)
+
+        elif instruction.startswith("STORE"):
+            variable = instruction[6:]
+            target.append("STORE " + variable + ", R0")
+
+    return target
+
+
+# -----------------------------------
+# Main Program
+# -----------------------------------
+
+print("=" * 50)
+print(" EMBEDDED SYSTEMS & IoT COMPILER")
+print("=" * 50)
+
+print()
+print("Enter your C-like source code.")
+print("Type END to finish.")
+print()
+
+source_lines = []
+
+while True:
+    line = input()
+
+    if line.strip().upper() == "END":
+        break
+
+    source_lines.append(line)
+
+source_code = "\n".join(source_lines)
+
+
+# -----------------------------------
+# Lexical Analysis
+# -----------------------------------
+
+tokens = lexical_analysis(source_code)
+
+print("\n--- LEXICAL ANALYSIS ---")
+print("Tokens:")
+print(tokens)
+
+
+# -----------------------------------
+# Optimization
+# -----------------------------------
+
+optimized_code = optimize_code(source_code)
+
+print("\n--- OPTIMIZED CODE ---")
+print(optimized_code)
+
+
+# -----------------------------------
+# Intermediate Code
+# -----------------------------------
+
+intermediate_code = generate_intermediate_code(optimized_code)
+
+print("\n--- INTERMEDIATE CODE ---")
+
+for code in intermediate_code:
+    print(code)
+
+
+# -----------------------------------
+# Target Code
+# -----------------------------------
+
+target_code = generate_target_code(intermediate_code)
+
+print("\n--- TARGET CODE ---")
+
+for code in target_code:
+    print(code)
+
+
+print("\nCompilation completed successfully!")
